@@ -59,4 +59,15 @@ wget_install="$(mise where truebrew:wget@latest)"
 # must supply truebrew's CA bundle without mise's environment hook.
 env -u SSL_CERT_FILE -u SSL_CERT_DIR "$wget_install/bin/wget" -q -O /dev/null https://formulae.brew.sh/
 
+if [ "$(uname)" = Darwin ]; then
+    echo "-- resources beside the executable (xcodegen's setting presets) --"
+    mise install truebrew:xcodegen@latest
+    project="$(mktemp -d)"
+    trap 'rm -rf "$project"' EXIT
+    printf 'name: Demo\ntargets:\n  Demo: { type: tool, platform: macOS, sources: [] }\n' >"$project/project.yml"
+    # Without its presets, xcodegen still succeeds but leaves these settings out.
+    (cd "$project" && mise exec truebrew:xcodegen@latest -- xcodegen generate --quiet)
+    grep -q SWIFT_OPTIMIZATION_LEVEL "$project/Demo.xcodeproj/project.pbxproj"
+fi
+
 echo "OK"

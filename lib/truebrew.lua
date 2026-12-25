@@ -58,6 +58,7 @@ end
 --   $TRUEBREW_ROOT/prefix/opt/<name> -> ../Cellar/<name>/<keg_version>
 --   $TRUEBREW_ROOT/cache/blobs/<sha256>.tar.gz
 --   <mise install_path>/bin/* -> symlinks into the keg's bin
+--   <mise install_path>/share -> symlink to the keg's share
 --   <mise install_path>/truebrew.json (receipt for the shim)
 
 function M.paths(options)
@@ -1798,6 +1799,12 @@ function M.write_shim(install_path, keg_dir, meta)
                 end
             end
         end
+    end
+    -- As in a Homebrew prefix, share sits beside bin: a tool started through
+    -- its link may look for ../share from there (xcodegen's setting presets).
+    local share = M.join(keg_dir, "share")
+    if file.exists(share) then
+        cmd.exec("ln -sfn " .. M.shquote(share) .. " " .. M.shquote(M.join(install_path, "share")))
     end
     local receipt_path = M.join(install_path, "truebrew.json")
     local ok, encoded = pcall(json.encode, meta)

@@ -40,7 +40,8 @@ For `truebrew:<formula>@<version>`, the plugin:
    - absolute symlinks into the old prefix are re-pointed,
    - touched Mach-O files are re-signed with `codesign -f -s -`.
 6. Links `opt/<name>` → `Cellar/<name>/<version>` and shims the keg's
-   `bin`/`sbin` executables into mise's `install_path/bin`.
+   `bin`/`sbin` executables into mise's `install_path/bin`, with the keg's
+   `share` linked beside it for tools that look there relative to themselves.
 7. Runs each keg's `post_install_steps`, Homebrew's declarative post-install
    served by the same API (e.g. `ca-certificates` builds
    `etc/ca-certificates/cert.pem`, `node` installs npm). Steps that wrap Ruby
